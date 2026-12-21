@@ -12,17 +12,17 @@ Standardise files with files in sous-chefs/repo-management
 
 ### ⚠ BREAKING CHANGES
 
-* complete ark custom resource migration ([#297](https://github.com/sous-chefs/ark/issues/297))
+- complete ark custom resource migration ([#297](https://github.com/sous-chefs/ark/issues/297))
 
 ### Features
 
-* complete ark custom resource migration ([#297](https://github.com/sous-chefs/ark/issues/297)) ([f33a150](https://github.com/sous-chefs/ark/commit/f33a150345f88de0e835c2886e01aeba88cc0a09))
+- complete ark custom resource migration ([#297](https://github.com/sous-chefs/ark/issues/297)) ([f33a150](https://github.com/sous-chefs/ark/commit/f33a150345f88de0e835c2886e01aeba88cc0a09))
 
 ### Bug Fixes
 
-* add require 'ostruct' for Ruby 3.2+ compatibility ([#296](https://github.com/sous-chefs/ark/issues/296)) ([65d27bf](https://github.com/sous-chefs/ark/commit/65d27bf1b7ba918251815fa6c8ebaa8eb307a3e3))
-* **ci:** configure Release Please and use ruby_block run notifications ([3e976d5](https://github.com/sous-chefs/ark/commit/3e976d5853c5f60af3b581fb8f429bd78667f4a4))
-* migrate dependency resolution to Policyfile ([#301](https://github.com/sous-chefs/ark/issues/301)) ([d36d9f3](https://github.com/sous-chefs/ark/commit/d36d9f31212d0147b5492661ae92c924941f8482))
+- add require 'ostruct' for Ruby 3.2+ compatibility ([#296](https://github.com/sous-chefs/ark/issues/296)) ([65d27bf](https://github.com/sous-chefs/ark/commit/65d27bf1b7ba918251815fa6c8ebaa8eb307a3e3))
+- **ci:** configure Release Please and use ruby_block run notifications ([3e976d5](https://github.com/sous-chefs/ark/commit/3e976d5853c5f60af3b581fb8f429bd78667f4a4))
+- migrate dependency resolution to Policyfile ([#301](https://github.com/sous-chefs/ark/issues/301)) ([d36d9f3](https://github.com/sous-chefs/ark/commit/d36d9f31212d0147b5492661ae92c924941f8482))
 
 ## 6.0.33 - *2025-09-04*
 
