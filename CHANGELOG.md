@@ -10,7 +10,6 @@ Standardise files with files in sous-chefs/repo-management
 
 ## [7.0.0](https://github.com/sous-chefs/ark/compare/6.0.33...v7.0.0) (2026-12-21)
 
-
 ### ⚠ BREAKING CHANGES
 
 * complete ark custom resource migration ([#297](https://github.com/sous-chefs/ark/issues/297))
