@@ -18,7 +18,6 @@ Standardise files with files in sous-chefs/repo-management
 
 * complete ark custom resource migration ([#297](https://github.com/sous-chefs/ark/issues/297)) ([f33a150](https://github.com/sous-chefs/ark/commit/f33a150345f88de0e835c2886e01aeba88cc0a09))
 
-
 ### Bug Fixes
 
 * add require 'ostruct' for Ruby 3.2+ compatibility ([#296](https://github.com/sous-chefs/ark/issues/296)) ([65d27bf](https://github.com/sous-chefs/ark/commit/65d27bf1b7ba918251815fa6c8ebaa8eb307a3e3))
