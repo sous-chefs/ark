@@ -133,7 +133,7 @@ ark 'test_notification' do
   path '/tmp/foobarbaz'
   creates 'foo1.txt'
   action :dump
-  notifies :create, 'ruby_block[test_notification]', :immediately
+  notifies :run, 'ruby_block[test_notification]', :immediately
 end
 
 ark 'test_autogen' do
