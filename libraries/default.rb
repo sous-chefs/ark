@@ -1,3 +1,4 @@
+require_relative 'clean_extraction'
 require_relative 'platform_defaults'
 require_relative 'platform_specific_builders'
 require_relative 'resource_deprecations'
