@@ -7,5 +7,8 @@ ark 'test_cherry_pick' do
   owner 'foobarbaz'
   group 'foobarbaz'
   creates 'foo_sub/foo1.txt'
+  backup false
+  download_retries 3
+  download_retry_delay 7
   action :cherry_pick
 end

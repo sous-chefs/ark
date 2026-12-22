@@ -7,5 +7,6 @@ ark 'test_dump' do
   creates 'foo1.txt'
   owner 'foobarbaz'
   group 'foobarbaz'
+  backup 2
   action :dump
 end

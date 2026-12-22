@@ -30,7 +30,7 @@ Manages software archive download, extraction, optional build/configure steps, a
 | `append_env_path` | true, false | `false` | Adds the extracted `bin` directory to PATH. |
 | `checksum` | String | `nil` | SHA-256 checksum for the archive. |
 | `has_binaries` | Array | `[]` | Relative binary paths to link into `prefix_bin`. |
-| `creates` | String | `nil` | File used as an extraction guard for selective actions. |
+| `creates` | String | `nil` | Archive member for `:cherry_pick`. A missing extracted file is restored even when the archive is already cached. |
 | `release_file` | String | generated | Local cache path for the downloaded archive. |
 | `strip_leading_dir` | true, false, nil | `nil` | Deprecated strip behavior compatibility property. |
 | `strip_components` | Integer | `1` | Number of leading archive path components to strip. |
@@ -49,6 +49,8 @@ Manages software archive download, extraction, optional build/configure steps, a
 | `install_dependencies` | true, false | `true` | Whether to install prerequisite packages. |
 | `tar_binary` | String | platform default | Tar binary path. |
 | `sevenzip_binary` | String | registry/platform default | 7-Zip binary path on Windows. |
+| `download_retries` | Integer | `0` | Additional attempts for the download only. |
+| `download_retry_delay` | Integer | Chef default | Seconds between download retries. |
 | `backup` | false, Integer | `5` | Backup count passed to `remote_file`. |
 
 ## Examples
