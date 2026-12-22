@@ -42,6 +42,9 @@ property :home_dir, String
 property :win_install_dir, String
 property :environment, Hash, default: {}
 property :autoconf_opts, Array, default: []
+property :only_make_install, [true, false], default: false
+property :clean_up_before_unpack, [true, false], default: false
+property :extract_command, String
 property :make_opts, Array, default: []
 property :extension, String
 property :package_dependencies, Array, default: lazy { ::Ark::PlatformDefaults.package_dependencies(run_context.node) }
@@ -72,9 +75,9 @@ action :install do
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
-    command unpack_command
+    command extraction_command(:unpack)
     cwd new_resource.path
-    environment new_resource.environment
+    environment extraction_environment
     notifies :run, "execute[set owner on #{new_resource.path}]"
     action :nothing
   end
@@ -154,9 +157,9 @@ action :put do
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
-    command unpack_command
+    command extraction_command(:unpack)
     cwd new_resource.path
-    environment new_resource.environment
+    environment extraction_environment
     notifies :run, "execute[set owner on #{new_resource.path}]"
     action :nothing
   end
@@ -187,9 +190,9 @@ action :dump do
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
-    command dump_command
+    command extraction_command(:dump)
     cwd new_resource.path
-    environment new_resource.environment
+    environment extraction_environment
     notifies :run, "execute[set owner on #{new_resource.path}]"
     action :nothing
   end
@@ -220,9 +223,9 @@ action :unzip do
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
-    command unzip_command
+    command extraction_command(:unpack)
     cwd new_resource.path
-    environment new_resource.environment
+    environment extraction_environment
     notifies :run, "execute[set owner on #{new_resource.path}]"
     action :nothing
   end
@@ -283,13 +286,13 @@ action :install_with_make do
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
-    command unpack_command
+    command extraction_command(:unpack)
     cwd new_resource.path
-    environment new_resource.environment
+    environment extraction_environment
     notifies :run, "execute[set owner on #{new_resource.path}]"
     notifies :run, "execute[autogen #{new_resource.path}]"
     notifies :run, "execute[configure #{new_resource.path}]"
-    notifies :run, "execute[make #{new_resource.path}]"
+    notifies :run, "execute[make #{new_resource.path}]" unless new_resource.only_make_install
     notifies :run, "execute[make install #{new_resource.path}]"
     action :nothing
   end
@@ -347,9 +350,9 @@ action :setup_py_build do
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
-    command unpack_command
+    command extraction_command(:unpack)
     cwd new_resource.path
-    environment new_resource.environment
+    environment extraction_environment
     notifies :run, "execute[set owner on #{new_resource.path}]"
     notifies :run, "execute[python setup.py build #{new_resource.path}]"
     action :nothing
@@ -384,9 +387,9 @@ action :setup_py_install do
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
-    command unpack_command
+    command extraction_command(:unpack)
     cwd new_resource.path
-    environment new_resource.environment
+    environment extraction_environment
     notifies :run, "execute[set owner on #{new_resource.path}]"
     notifies :run, "execute[python setup.py install #{new_resource.path}]"
     action :nothing
@@ -421,9 +424,9 @@ action :setup_py do
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
-    command unpack_command
+    command extraction_command(:unpack)
     cwd new_resource.path
-    environment new_resource.environment
+    environment extraction_environment
     notifies :run, "execute[set owner on #{new_resource.path}]"
     notifies :run, "execute[python setup.py #{new_resource.path}]"
     action :nothing
@@ -458,9 +461,9 @@ action :configure do
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
-    command unpack_command
+    command extraction_command(:unpack)
     cwd new_resource.path
-    environment new_resource.environment
+    environment extraction_environment
     notifies :run, "execute[set owner on #{new_resource.path}]"
     notifies :run, "execute[autogen #{new_resource.path}]"
     notifies :run, "execute[configure #{new_resource.path}]"
@@ -493,6 +496,22 @@ end
 
 action_class do
   include ::Ark::ProviderHelpers
+
+  def extraction_environment
+    return new_resource.environment unless new_resource.extract_command
+    new_resource.environment.merge('ARK_ARCHIVE' => new_resource.release_file)
+  end
+
+  def extraction_command(method)
+    custom = new_resource.extract_command
+    return custom || archive_application.public_send(method) unless new_resource.clean_up_before_unpack
+    raise ArgumentError, 'clean_up_before_unpack requires Unix and rsync' if platform_family?('windows')
+    raise ArgumentError, 'cannot clean a symlink' if ::File.symlink?(new_resource.path)
+
+    staged = ::Ark::CleanExtraction::StagedResource.new(new_resource)
+    extractor = custom || archive_builder_klass.new(staged).public_send(method)
+    ::Ark::CleanExtraction.command(new_resource.path, new_resource.release_file, extractor)
+  end
 
   def install_prerequisites
     return unless new_resource.install_dependencies

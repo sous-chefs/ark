@@ -43,6 +43,9 @@ Manages software archive download, extraction, optional build/configure steps, a
 | `win_install_dir` | String | `nil` | Windows install path override. |
 | `environment` | Hash | `{}` | Environment for extraction and build commands. |
 | `autoconf_opts` | Array | `[]` | Options passed to `configure`. |
+| `only_make_install` | true, false | `false` | Skip the standalone `make` step of `:install_with_make` while retaining configuration and `make install`. |
+| `extract_command` | String | `nil` | Custom command for full archive extraction. Write into the working directory and read the cached archive through `ARK_ARCHIVE`, for example `7z x "$ARK_ARCHIVE"`. |
+| `clean_up_before_unpack` | true, false | `false` | Extract in an empty staging directory on Unix, then use rsync to delete stale files in the destination on success. Use a dedicated absolute directory with no unrelated content. Keep the archive cache outside it. Only applies to full extractions triggered by changes. |
 | `make_opts` | Array | `[]` | Options passed to `make` and `make install`. |
 | `extension` | String | inferred | Archive extension when it cannot be inferred from the URL. |
 | `package_dependencies` | Array | platform default | Packages installed by `ark_prereq`. |
