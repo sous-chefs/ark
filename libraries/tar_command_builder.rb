@@ -1,15 +1,20 @@
+require 'shellwords'
+
 module Ark
   class TarCommandBuilder
     def unpack
-      "#{tar_binary} #{args} #{resource.release_file}#{strip_args}"
+      "#{Shellwords.escape(tar_binary)} #{args} #{Shellwords.escape(resource.release_file)}#{strip_args}"
     end
 
     def dump
-      "tar -mxf \"#{resource.release_file}\" -C \"#{resource.path}\""
+      decoder = { 'gz' => 'gzip', 'bz2' => 'bzip2', 'xz' => 'xz' }[resource.extension]
+      return decompress(decoder) if decoder
+
+      "#{Shellwords.escape(tar_binary)} -mxf #{Shellwords.escape(resource.release_file)} -C #{Shellwords.escape(resource.path)}"
     end
 
     def cherry_pick
-      "#{tar_binary} #{args} #{resource.release_file} -C #{resource.path}#{strip_args} #{resource.creates}"
+      "#{Shellwords.escape(tar_binary)} #{args} #{Shellwords.escape(resource.release_file)} -C #{Shellwords.escape(resource.path)}#{strip_args} #{Shellwords.escape(resource.creates)}"
     end
 
     def initialize(resource)
@@ -19,6 +24,16 @@ module Ark
     private
 
     attr_reader :resource
+
+    def decompress(decoder)
+      destination = ::File.join(resource.path, ::File.basename(resource.name))
+      <<~SH
+        output=$(mktemp #{Shellwords.escape(destination)}.XXXXXXXX) || exit 1
+        trap 'rm -f "$output"' EXIT
+        #{decoder} -dc #{Shellwords.escape(resource.release_file)} > "$output" &&
+          mv -f "$output" #{Shellwords.escape(destination)}
+      SH
+    end
 
     def node
       resource.run_context.node

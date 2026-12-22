@@ -8,8 +8,8 @@ Manages software archive download, extraction, optional build/configure steps, a
 | --- | --- |
 | `:install` | Downloads, extracts, creates a friendly home link, and optionally links binaries. |
 | `:put` | Downloads and extracts the archive into the requested path without creating home links. |
-| `:dump` | Extracts archive contents into the requested path. |
-| `:unzip` | Extracts zip-compatible archives into the requested path. |
+| `:dump` | Extracts archive contents into the requested directory. On Unix, standalone `gz`, `bz2` and `xz` files are decompressed to a file named after the resource. Tar archives use `tar_binary`. |
+| `:unzip` | Extracts zip-compatible archives and retains subdirectories below the stripped components. Set `strip_components 0` to keep the full tree. |
 | `:cherry_pick` | Extracts a specific file from an archive. |
 | `:install_with_make` | Extracts, configures, builds, and runs `make install`. |
 | `:setup_py_build` | Extracts and runs `python setup.py build`. |
