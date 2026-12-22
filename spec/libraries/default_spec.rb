@@ -230,11 +230,12 @@ describe_helpers Ark::ProviderHelpers do
         it 'generates a tar command' do
           with_resource_properties(
             url: 'http://website.com/package.tgz',
+            tar_binary: '/bin/tar',
             release_file: '/resource/release_file',
             path: '/resource/path'
           )
 
-          expect(dump_command).to eq('tar -mxf "/resource/release_file" -C "/resource/path"')
+          expect(dump_command).to eq('/bin/tar -mxf /resource/release_file -C /resource/path')
         end
       end
 
@@ -242,11 +243,12 @@ describe_helpers Ark::ProviderHelpers do
         it 'generates a tar command' do
           with_resource_properties(
             url: 'http://website.com/package.tbz',
+            tar_binary: '/bin/tar',
             release_file: '/resource/release_file',
             path: '/resource/path'
           )
 
-          expect(dump_command).to eq('tar -mxf "/resource/release_file" -C "/resource/path"')
+          expect(dump_command).to eq('/bin/tar -mxf /resource/release_file -C /resource/path')
         end
       end
 
@@ -254,11 +256,12 @@ describe_helpers Ark::ProviderHelpers do
         it 'generates a tar command' do
           with_resource_properties(
             url: 'http://website.com/package.tar.xz',
+            tar_binary: '/bin/tar',
             release_file: '/resource/release_file',
             path: '/resource/path'
           )
 
-          expect(dump_command).to eq('tar -mxf "/resource/release_file" -C "/resource/path"')
+          expect(dump_command).to eq('/bin/tar -mxf /resource/release_file -C /resource/path')
         end
       end
 
@@ -270,7 +273,7 @@ describe_helpers Ark::ProviderHelpers do
             path: '/resource/path'
           )
 
-          expect(dump_command).to eq('unzip  -j -q -o "/resource/release_file" -d "/resource/path"')
+          expect(dump_command).to eq('unzip  -j -q -o /resource/release_file -d /resource/path')
         end
       end
     end

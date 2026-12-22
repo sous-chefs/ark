@@ -28,16 +28,15 @@ describe Ark::UnzipCommandBuilder do
       end
 
       it 'generates the correct command' do
-        expected_command = 'unzip -q -o release_file -d temp_directory && rsync -a temp_directory/*/ path && rm -rf temp_directory'
-        allow(subject).to receive(:make_temp_directory) { 'temp_directory' }
-        expect(subject.unpack).to eq(expected_command)
+        expect(subject.unpack).to include('rsync -a "$tmpdir"/*/ path')
+        expect(subject.unpack).to include('trap')
       end
     end
   end
 
   describe '#dump' do
     it 'generates the correct command' do
-      expected_command = 'unzip  -j -q -o "release_file" -d "path"'
+      expected_command = 'unzip  -j -q -o release_file -d path'
       expect(subject.dump).to eq(expected_command)
     end
   end

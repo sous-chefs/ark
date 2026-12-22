@@ -57,7 +57,8 @@ describe Ark::TarCommandBuilder do
 
   describe '#dump' do
     it 'generates the correct command' do
-      expected_command = 'tar -mxf "release_file" -C "path"'
+      allow(subject).to receive(:tar_binary).and_return('/custom/tar')
+      expected_command = '/custom/tar -mxf release_file -C path'
       expect(subject.dump).to eq(expected_command)
     end
   end

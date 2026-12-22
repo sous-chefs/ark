@@ -1,3 +1,5 @@
+require 'shellwords'
+
 module Ark
   class GeneralOwner
     def initialize(resource)
@@ -7,7 +9,7 @@ module Ark
     attr_reader :resource
 
     def command
-      "chown -R #{resource.owner}:#{resource.group} #{resource.path}"
+      "chown -R #{resource.owner}:#{resource.group} #{Shellwords.escape(resource.path)}"
     end
   end
 end
