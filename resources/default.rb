@@ -48,6 +48,8 @@ property :package_dependencies, Array, default: lazy { ::Ark::PlatformDefaults.p
 property :install_dependencies, [true, false], default: true
 property :tar_binary, String, default: lazy { ::Ark::PlatformDefaults.tar_binary(run_context.node) }
 property :sevenzip_binary, String
+property :download_retries, Integer, default: 0, callbacks: { 'must be non-negative' => proc { |v| v >= 0 } }
+property :download_retry_delay, Integer, callbacks: { 'must be non-negative' => proc { |v| v >= 0 } }
 property :backup, [FalseClass, Integer], default: 5
 
 unified_mode true
@@ -66,14 +68,7 @@ action :install do
     notifies :run, "execute[unpack #{new_resource.release_file}]"
   end
 
-  remote_file new_resource.release_file do
-    Chef::Log.debug('DEBUG: new_resource.release_file')
-    source remote_file_source
-    checksum new_resource.checksum if new_resource.checksum
-    action :create
-    notifies :run, "execute[unpack #{new_resource.release_file}]"
-    backup new_resource.backup
-  end
+  download_archive
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
@@ -155,13 +150,7 @@ action :put do
   end
 
   # download
-  remote_file new_resource.release_file do
-    source remote_file_source
-    checksum new_resource.checksum if new_resource.checksum
-    action :create
-    notifies :run, "execute[unpack #{new_resource.release_file}]"
-    backup new_resource.backup
-  end
+  download_archive
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
@@ -194,13 +183,7 @@ action :dump do
   end
 
   # download
-  remote_file new_resource.release_file do
-    Chef::Log.debug("DEBUG: new_resource.release_file #{new_resource.release_file}")
-    source remote_file_source
-    checksum new_resource.checksum if new_resource.checksum
-    action :create
-    notifies :run, "execute[unpack #{new_resource.release_file}]"
-  end
+  download_archive
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
@@ -233,13 +216,7 @@ action :unzip do
   end
 
   # download
-  remote_file new_resource.release_file do
-    Chef::Log.debug("DEBUG: new_resource.release_file #{new_resource.release_file}")
-    source remote_file_source
-    checksum new_resource.checksum if new_resource.checksum
-    action :create
-    notifies :run, "execute[unpack #{new_resource.release_file}]"
-  end
+  download_archive
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
@@ -269,22 +246,16 @@ action :cherry_pick do
   directory new_resource.path do
     recursive true
     action :create
-    notifies :run, "execute[cherry_pick #{new_resource.creates} from #{new_resource.release_file}]"
   end
 
   # download
-  remote_file new_resource.release_file do
-    source remote_file_source
-    checksum new_resource.checksum if new_resource.checksum
-    action :create
-    notifies :run, "execute[cherry_pick #{new_resource.creates} from #{new_resource.release_file}]"
-  end
+  download_archive(notify: false)
 
   execute "cherry_pick #{new_resource.creates} from #{new_resource.release_file}" do
     command cherry_pick_command
-    creates "#{new_resource.path}/#{new_resource.creates}"
+    creates cherry_pick_destination
     notifies :run, "execute[set owner on #{new_resource.path}]"
-    action :nothing
+    action :run
   end
 
   # set_owner
@@ -308,13 +279,7 @@ action :install_with_make do
     notifies :run, "execute[unpack #{new_resource.release_file}]"
   end
 
-  remote_file new_resource.release_file do
-    Chef::Log.debug('DEBUG: new_resource.release_file')
-    source remote_file_source
-    checksum new_resource.checksum if new_resource.checksum
-    action :create
-    notifies :run, "execute[unpack #{new_resource.release_file}]"
-  end
+  download_archive
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
@@ -378,13 +343,7 @@ action :setup_py_build do
     notifies :run, "execute[unpack #{new_resource.release_file}]"
   end
 
-  remote_file new_resource.release_file do
-    Chef::Log.debug('DEBUG: new_resource.release_file')
-    source remote_file_source
-    checksum new_resource.checksum if new_resource.checksum
-    action :create
-    notifies :run, "execute[unpack #{new_resource.release_file}]"
-  end
+  download_archive
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
@@ -421,13 +380,7 @@ action :setup_py_install do
     notifies :run, "execute[unpack #{new_resource.release_file}]"
   end
 
-  remote_file new_resource.release_file do
-    Chef::Log.debug('DEBUG: new_resource.release_file')
-    source remote_file_source
-    checksum new_resource.checksum if new_resource.checksum
-    action :create
-    notifies :run, "execute[unpack #{new_resource.release_file}]"
-  end
+  download_archive
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
@@ -464,13 +417,7 @@ action :setup_py do
     notifies :run, "execute[unpack #{new_resource.release_file}]"
   end
 
-  remote_file new_resource.release_file do
-    Chef::Log.debug('DEBUG: new_resource.release_file')
-    source remote_file_source
-    checksum new_resource.checksum if new_resource.checksum
-    action :create
-    notifies :run, "execute[unpack #{new_resource.release_file}]"
-  end
+  download_archive
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
@@ -507,13 +454,7 @@ action :configure do
     notifies :run, "execute[unpack #{new_resource.release_file}]"
   end
 
-  remote_file new_resource.release_file do
-    Chef::Log.debug('DEBUG: new_resource.release_file')
-    source remote_file_source
-    checksum new_resource.checksum if new_resource.checksum
-    action :create
-    notifies :run, "execute[unpack #{new_resource.release_file}]"
-  end
+  download_archive
 
   # unpack based on file extension
   execute "unpack #{new_resource.release_file}" do
@@ -559,6 +500,33 @@ action_class do
     ark_prereq "ark prerequisites for #{new_resource.name}" do
       package_dependencies new_resource.package_dependencies
       action :install
+    end
+  end
+
+  def download_archive(notify: true)
+    remote_file new_resource.release_file do
+      source remote_file_source
+      checksum new_resource.checksum if new_resource.checksum
+      backup new_resource.backup
+      retries new_resource.download_retries
+      retry_delay new_resource.download_retry_delay if new_resource.download_retry_delay
+      notifies :run, "execute[unpack #{new_resource.release_file}]" if notify
+    end
+  end
+
+  def cherry_pick_destination
+    member = new_resource.creates
+    raise ArgumentError, 'cherry_pick requires creates' if member.to_s.empty?
+
+    # Match the path written by each extractor, even when the download is cached.
+    if platform_family?('windows')
+      ::File.join(new_resource.path, member)
+    elsif new_resource.extension =~ /zip|war|jar/
+      ::File.join(new_resource.path, ::File.basename(member))
+    else
+      parts = member.split('/').drop(new_resource.strip_components)
+      raise ArgumentError, 'strip_components removes the entire member path' if parts.empty?
+      ::File.join(new_resource.path, *parts)
     end
   end
 

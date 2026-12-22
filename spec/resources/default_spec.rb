@@ -206,7 +206,7 @@ describe_resource 'ark' do
       resource = chef_run.directory('/usr/local/foo_dump')
       expect(resource).to notify('execute[unpack /var/chef/cache/test_dump.zip]').to(:run)
 
-      expect(chef_run).to create_remote_file('/var/chef/cache/test_dump.zip')
+      expect(chef_run).to create_remote_file('/var/chef/cache/test_dump.zip').with(backup: 2)
       resource = chef_run.remote_file('/var/chef/cache/test_dump.zip')
       expect(resource).to notify('execute[unpack /var/chef/cache/test_dump.zip]').to(:run)
 
@@ -225,7 +225,7 @@ describe_resource 'ark' do
       resource = chef_run.directory('/usr/local/foo_dump')
       expect(resource).to notify('execute[unpack /var/chef/cache/test_unzip.zip]').to(:run)
 
-      expect(chef_run).to create_remote_file('/var/chef/cache/test_unzip.zip')
+      expect(chef_run).to create_remote_file('/var/chef/cache/test_unzip.zip').with(backup: 5, retries: 0)
       resource = chef_run.remote_file('/var/chef/cache/test_unzip.zip')
       expect(resource).to notify('execute[unpack /var/chef/cache/test_unzip.zip]').to(:run)
 
@@ -241,17 +241,12 @@ describe_resource 'ark' do
       expect(chef_run).to cherry_pick_ark('test_cherry_pick')
 
       expect(chef_run).to create_directory('/usr/local/foo_cherry_pick')
-      resource = chef_run.directory('/usr/local/foo_cherry_pick')
-      expect(resource).to notify('execute[cherry_pick foo_sub/foo1.txt from /var/chef/cache/test_cherry_pick.tar.gz]').to(:run)
-
-      expect(chef_run).to create_remote_file('/var/chef/cache/test_cherry_pick.tar.gz')
-      resource = chef_run.remote_file('/var/chef/cache/test_cherry_pick.tar.gz')
-      expect(resource).to notify('execute[cherry_pick foo_sub/foo1.txt from /var/chef/cache/test_cherry_pick.tar.gz]').to(:run)
+      expect(chef_run).to create_remote_file('/var/chef/cache/test_cherry_pick.tar.gz').with(backup: false, retries: 3, retry_delay: 7)
 
       resource = chef_run.execute('cherry_pick foo_sub/foo1.txt from /var/chef/cache/test_cherry_pick.tar.gz')
       expect(resource).to notify('execute[set owner on /usr/local/foo_cherry_pick]').to(:run)
 
-      expect(chef_run).to_not run_execute('cherry_pick foo_sub/foo1.txt from /var/chef/cache/test_cherry_pick.tar.gz')
+      expect(chef_run).to run_execute('cherry_pick foo_sub/foo1.txt from /var/chef/cache/test_cherry_pick.tar.gz').with(creates: '/usr/local/foo_cherry_pick/foo1.txt')
       expect(chef_run).to_not run_execute('set owner on /usr/local/foo_cherry_pick')
     end
   end
