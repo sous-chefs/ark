@@ -8,6 +8,14 @@ Standardise files with files in sous-chefs/repo-management
 
 Standardise files with files in sous-chefs/repo-management
 
+## [7.1.0](https://github.com/sous-chefs/ark/compare/v7.0.0...v7.1.0) (2026-12-22)
+
+### Features
+
+- configure archive retries and recover missing files ([#308](https://github.com/sous-chefs/ark/issues/308)) ([6c74397](https://github.com/sous-chefs/ark/commit/6c74397da230582ea8ba14c652f212731f893cd1))
+- decompress standalone files and preserve archive paths ([#307](https://github.com/sous-chefs/ark/issues/307)) ([6b0625c](https://github.com/sous-chefs/ark/commit/6b0625ccc070dc9b6727acb5be7c07e097b2819c))
+- support clean extraction and custom archive commands ([#309](https://github.com/sous-chefs/ark/issues/309)) ([a298aa7](https://github.com/sous-chefs/ark/commit/a298aa72a969d835fdbbfce9d149b6cec11d2b0f))
+
 ## [7.0.0](https://github.com/sous-chefs/ark/compare/6.0.33...v7.0.0) (2026-12-21)
 
 ### ⚠ BREAKING CHANGES
